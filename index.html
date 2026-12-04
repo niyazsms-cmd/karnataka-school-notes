@@ -2,159 +2,160 @@
 <html lang="kn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Karnataka School Notes (Class 1 to 10)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karnataka School Notes</title>
     <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
-    <div class="header">
-        <div class="header-title">ಕರ್ನಾಟಕ ಶಾಲಾ ನೋಟ್ಸ್</div>
-        <div class="header-sub">Karnataka School Notes (Class 1 to 10)</div>
-        <div class="header-desc">1 ರಿಂದ 10ನೇ ತರಗತಿಯ ಪಠ್ಯಪುಸ್ತಕಗಳ ಪ್ರಶ್ನೋತ್ತರಗಳು</div>
+    <header class="app-header">
+        <h1>ಕರ್ನಾಟಕ ಶಾಲಾ ನೋಟ್ಸ್</h1>
+        <p>Karnataka School Notes (Class 1 to 10)</p>
+    </header>
+
+    <div id="nav-bar" class="nav-bar" style="display: none;">
+        <button type="button" class="back-btn" onclick="goBack()">⬅ ಹಿಂದಕ್ಕೆ</button>
+        <div id="breadcrumb" class="breadcrumb"></div>
     </div>
 
-    <div class="container">
-        <!-- Navigation Breadcrumb & Back Button -->
-        <div id="nav-bar" class="nav-bar" style="display: none;">
-            <button type="button" class="back-btn" onclick="goBack()">⬅ ಹಿಂದಕ್ಕೆ (Back)</button>
-            <div id="breadcrumb" class="breadcrumb"></div>
-        </div>
+    <main class="container">
 
         <!-- VIEW 1: 2 WINDOWS (MEDIUM SELECTION) -->
         <div id="view-medium" class="view active">
-            <h2 class="step-heading">ಮಾಧ್ಯಮ ಆಯ್ಕೆ ಮಾಡಿ (Select Medium)</h2>
+            <h2 class="step-heading">ಮಾಧ್ಯಮ ಆಯ್ಕೆ ಮಾಡಿ / Select Medium</h2>
             <div class="two-window-grid">
                 <div class="window-card kannada-win" onclick="selectMedium('Kannada')">
                     <div class="win-icon">ಕ</div>
                     <h3>ಕನ್ನಡ ಮಾಧ್ಯಮ</h3>
-                    <p>Kannada Medium</p>
                     <span class="win-badge">1 ರಿಂದ 10ನೇ ತರಗತಿ</span>
                 </div>
 
                 <div class="window-card english-win" onclick="selectMedium('English')">
                     <div class="win-icon">E</div>
                     <h3>English Medium</h3>
-                    <p>ಇಂಗ್ಲಿಷ್ ಮಾಧ್ಯಮ</p>
                     <span class="win-badge">Class 1 to 10</span>
                 </div>
             </div>
         </div>
 
-        <!-- VIEW 2: 10 CLASSES -->
+        <!-- VIEW 2: CLASSES (1 TO 10) -->
         <div id="view-classes" class="view">
-            <h2 class="step-heading" id="class-heading">ತರಗತಿ ಆಯ್ಕೆ ಮಾಡಿ (Select Class)</h2>
+            <h2 id="class-heading" class="step-heading">Select Class</h2>
             <div id="classes-grid" class="classes-grid"></div>
         </div>
 
-        <!-- VIEW 3: SUBJECTS (4 for Class 1-5, 6 for Class 6-10) -->
+        <!-- VIEW 3: SUBJECTS -->
         <div id="view-subjects" class="view">
-            <h2 class="step-heading" id="subject-heading">ವಿಷಯ ಆಯ್ಕೆ ಮಾಡಿ (Select Subject)</h2>
+            <h2 id="subject-heading" class="step-heading">Select Subject</h2>
             <div id="subjects-grid" class="subjects-grid"></div>
         </div>
 
-        <!-- VIEW 4: PART 1 & PART 2 -->
+        <!-- VIEW 4: PART 1 / PART 2 -->
         <div id="view-parts" class="view">
-            <h2 class="step-heading" id="part-heading">ಭಾಗ ಆಯ್ಕೆ ಮಾಡಿ (Select Part)</h2>
+            <h2 id="part-heading" class="step-heading">Select Part</h2>
             <div class="two-window-grid">
                 <div class="window-card part-win" onclick="selectPart('Part 1')">
-                    <div class="win-icon">1</div>
-                    <h3>ಭಾಗ - 1</h3>
-                    <p>Part 1 (Sem 1)</p>
+                    <div class="win-icon part-icon">1</div>
+                    <h3>Part 1</h3>
+                    <p>Semester 1</p>
                 </div>
 
                 <div class="window-card part-win" onclick="selectPart('Part 2')">
-                    <div class="win-icon">2</div>
-                    <h3>ಭಾಗ - 2</h3>
-                    <p>Part 2 (Sem 2)</p>
+                    <div class="win-icon part-icon">2</div>
+                    <h3>Part 2</h3>
+                    <p>Semester 2</p>
                 </div>
             </div>
         </div>
 
         <!-- VIEW 5: LESSONS LIST -->
         <div id="view-lessons" class="view">
-            <h2 class="step-heading" id="lesson-heading">ಪಾಠಗಳು (Lessons)</h2>
+            <h2 id="lesson-heading" class="step-heading">Lessons</h2>
             <div id="lessons-list" class="lessons-list"></div>
         </div>
 
-        <!-- VIEW 6: READ-ONLY Q&A READER -->
-        <div id="view-reader" class="view no-copy">
+        <!-- VIEW 6: LESSON READER -->
+        <div id="view-reader" class="view">
             <div class="reader-card">
-                <div class="reader-meta" id="reader-meta"></div>
-                <h2 class="reader-title" id="reader-title"></h2>
-                <div class="reader-body" id="reader-body"></div>
+                <div id="reader-meta" class="reader-meta"></div>
+                <h2 id="reader-title" class="reader-title"></h2>
+                <div id="reader-body" class="reader-body"></div>
             </div>
         </div>
 
-        <!-- VIEW 7: ADMIN PANEL (ADD / MANAGE NOTES) -->
+        <!-- VIEW 7: ADMIN PANEL -->
         <div id="view-admin" class="view">
-            <h2 class="step-heading">✍️ ಹೊಸ ಪಾಠದ ನೋಟ್ಸ್ ಸೇರಿಸಿ (Admin)</h2>
-            <form id="admin-form" class="admin-form">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Medium *</label>
-                        <select id="adm_medium" required onchange="updateAdminSubjects()">
-                            <option value="Kannada">Kannada</option>
-                            <option value="English">English</option>
-                        </select>
+            <div class="admin-card">
+                <h2>Admin Panel</h2>
+                <form id="admin-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="adm_medium">Medium</label>
+                            <select id="adm_medium" onchange="updateAdminSubjects()">
+                                <option value="Kannada">Kannada</option>
+                                <option value="English">English</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm_class">Class</label>
+                            <select id="adm_class" onchange="updateAdminSubjects()">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Class (1-10) *</label>
-                        <select id="adm_class" required onchange="updateAdminSubjects()">
-                            <option value="1">Class 1</option>
-                            <option value="2">Class 2</option>
-                            <option value="3">Class 3</option>
-                            <option value="4">Class 4</option>
-                            <option value="5">Class 5</option>
-                            <option value="6">Class 6</option>
-                            <option value="7">Class 7</option>
-                            <option value="8" selected>Class 8</option>
-                            <option value="9">Class 9</option>
-                            <option value="10">Class 10</option>
-                        </select>
-                    </div>
-                </div>
 
-                <div class="form-row">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="adm_subject">Subject</label>
+                            <select id="adm_subject"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm_part">Part</label>
+                            <select id="adm_part">
+                                <option value="Part 1">Part 1</option>
+                                <option value="Part 2">Part 2</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="adm_lesson_no">Lesson No</label>
+                            <input type="number" id="adm_lesson_no" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm_lesson_name">Lesson Name</label>
+                            <input type="text" id="adm_lesson_name" required>
+                        </div>
+                    </div>
+
                     <div class="form-group">
-                        <label>Subject *</label>
-                        <select id="adm_subject" required></select>
+                        <label for="adm_qa">Questions &amp; Answers</label>
+                        <textarea id="adm_qa" rows="10" required></textarea>
                     </div>
-                    <div class="form-group">
-                        <label>Part *</label>
-                        <select id="adm_part" required>
-                            <option value="Part 1">Part 1 (ಭಾಗ-1)</option>
-                            <option value="Part 2">Part 2 (ಭಾಗ-2)</option>
-                        </select>
-                    </div>
-                </div>
 
-                <div class="form-row">
-                    <div class="form-group" style="flex: 0.35;">
-                        <label>ಪಾಠ ಸಂಖ್ಯೆ *</label>
-                        <input type="number" id="adm_lesson_no" required min="1" max="50" placeholder="1">
-                    </div>
-                    <div class="form-group" style="flex: 0.65;">
-                        <label>ಪಾಠದ ಹೆಸರು (Lesson Name) *</label>
-                        <input type="text" id="adm_lesson_name" required placeholder="ಉದಾ: ಭಾರತದ ಸಂವಿಧಾನ">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>ಪ್ರಶ್ನೋತ್ತರಗಳು (Questions &amp; Answers) *</label>
-                    <textarea id="adm_qa" rows="10" required placeholder="ಪ್ರಶ್ನೆ 1: ...&#10;ಉತ್ತರ: ...&#10;&#10;ಪ್ರಶ್ನೆ 2: ...&#10;ಉತ್ತರ: ..."></textarea>
-                </div>
-
-                <button type="submit" class="save-btn">💾 ನೋಟ್ಸ್ ಸೇವ್ ಮಾಡಿ (Save Notes)</button>
-            </form>
+                    <button type="submit" class="save-btn">Save Notes</button>
+                </form>
+            </div>
         </div>
-    </div>
 
-    <div class="footer">
-        <div>Karnataka School Notes • ವಿದ್ಯಾರ್ಥಿಗಳು ಮತ್ತು ಶಿಕ್ಷಕರ ಕಲಿಕಾ ಸಹಾಯಕ</div>
+    </main>
+
+    <footer class="app-footer">
+        <p>Karnataka School Notes</p>
         <button type="button" class="admin-trigger" onclick="openAdmin()">🔒 Admin</button>
-    </div>
+    </footer>
 
     <script src="app.js"></script>
 </body>

@@ -1,6 +1,6 @@
-const SUB_URL = "https://rpbbkjadwuxmgaocrzmw.supabase.co"; 
+const SUB_URL = "https://rpbbkjadwuxmgaocrzmw.supabase.co";
 const SUB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwYmJramFkd3V4bWdhb2Nyem13Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMTA3NjMsImV4cCI6MjExMTg4Njc2M30.ZBJQ2KMmGctBX_RK3tT9sdmJYEuQFqeTK3HzK5NoIyA";
-const ADMIN_PIN = "1234"; // ನಿಮ್ಮ ರಹಸ್ಯ Admin PIN
+const ADMIN_PIN = "1234";
 
 let sbClient = null;
 if (window.supabase) {
@@ -34,7 +34,6 @@ const subjectsHigh = [
     { id: "Social Science", kn: "ಸಮಾಜ ವಿಜ್ಞಾನ", en: "Social Science", emoji: "🌍" }
 ];
 
-// Read-Only Copy Protection
 document.addEventListener("contextmenu", e => {
     if (e.target.closest("#view-reader")) e.preventDefault();
 });
@@ -132,7 +131,7 @@ function selectClass(cls) {
     grid.innerHTML = "";
 
     document.getElementById("subject-heading").textContent =
-        isKn ? `${cls}ನೇ ತರಗತಿ — ವಿಷಯ ಆಯ್ಕೆ ಮಾಡಿ` : `Class ${cls} — Select Subject`;
+        isKn ? `${cls}ನೇ ತರಗತಿ` : `Class ${cls}`;
 
     list.forEach(sub => {
         const label = isKn ? sub.kn : sub.en;
@@ -154,15 +153,14 @@ function selectSubject(subId, subLabel) {
     state.subjectLabel = subLabel;
     const isKn = state.medium === "Kannada";
 
-    document.getElementById("part-heading").textContent =
-        isKn ? `${subLabel} — ಭಾಗ ಆಯ್ಕೆ ಮಾಡಿ` : `${subLabel} — Select Part`;
+    document.getElementById("part-heading").textContent = subLabel;
 
     const partCards = document.querySelectorAll("#view-parts .part-win");
     if (partCards.length >= 2) {
         partCards[0].querySelector("h3").textContent = isKn ? "ಭಾಗ - 1" : "Part 1";
-        partCards[0].querySelector("p").textContent = isKn ? "ಮೊದಲ ಸೆಮಿಸ್ಟರ್" : "Semester 1";
+        partCards[0].querySelector("p").textContent = isKn ? "ಮೊದಲ ಭಾಗ" : "First Part";
         partCards[1].querySelector("h3").textContent = isKn ? "ಭಾಗ - 2" : "Part 2";
-        partCards[1].querySelector("p").textContent = isKn ? "ಎರಡನೇ ಸೆಮಿಸ್ಟರ್" : "Semester 2";
+        partCards[1].querySelector("p").textContent = isKn ? "ಎರಡನೇ ಭಾಗ" : "Second Part";
     }
 
     showView("parts");
@@ -175,7 +173,7 @@ async function selectPart(partName) {
         ? (partName === "Part 1" ? "ಭಾಗ - 1" : "ಭಾಗ - 2")
         : partName;
     document.getElementById("lesson-heading").textContent =
-        isKn ? `${state.subjectLabel} • ${partLabel} — ಪಾಠಗಳು` : `${state.subjectLabel} • ${partLabel} — Lessons`;
+        isKn ? `${state.subjectLabel} • ${partLabel}` : `${state.subjectLabel} • ${partLabel}`;
     showView("lessons");
     await loadLessons();
 }
@@ -183,10 +181,10 @@ async function selectPart(partName) {
 async function loadLessons() {
     const container = document.getElementById("lessons-list");
     const isKn = state.medium === "Kannada";
-    container.innerHTML = `<p style='text-align:center; font-weight:bold;'>${isKn ? "ಲೋಡ್ ಆಗುತ್ತಿದೆ..." : "Loading..."}</p>`;
+    container.innerHTML = `<p style='text-align:center; font-weight:700;'>${isKn ? "ಲೋಡ್ ಆಗುತ್ತಿದೆ..." : "Loading..."}</p>`;
 
     if (!sbClient) {
-        container.innerHTML = "<p style='text-align:center; color:red;'>Database error!</p>";
+        container.innerHTML = "<p style='text-align:center; color:#dc2626;'>Database error</p>";
         return;
     }
 
@@ -200,14 +198,14 @@ async function loadLessons() {
         .order("lesson_no", { ascending: true });
 
     if (error) {
-        container.innerHTML = `<p style='text-align:center; color:red;'>Error: ${error.message}</p>`;
+        container.innerHTML = `<p style='text-align:center; color:#dc2626;'>${error.message}</p>`;
         return;
     }
 
     if (!data || data.length === 0) {
         container.innerHTML = `
-            <div style="background:white; padding:18px; border-radius:12px; text-align:center; font-weight:700; color:#555;">
-                ${isKn ? "ಈ ವಿಭಾಗಕ್ಕೆ ಇನ್ನೂ ಪಾಠಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ." : "No lessons added yet for this section."}
+            <div style="background:#ffffff; padding:18px; border-radius:12px; text-align:center; font-weight:700; color:#4b5563;">
+                ${isKn ? "ಪಾಠಗಳು ಲಭ್ಯವಿಲ್ಲ." : "No lessons available."}
             </div>
         `;
         return;
@@ -301,9 +299,9 @@ function openReader(item) {
 
 function openAdmin() {
     if (!isAdminUnlocked) {
-        const pin = prompt("Admin PIN ನಮೂದಿಸಿ:");
+        const pin = prompt("Admin PIN:");
         if (pin !== ADMIN_PIN) {
-            alert("ತಪ್ಪಾದ PIN!");
+            alert("Wrong PIN");
             return;
         }
         isAdminUnlocked = true;
@@ -339,9 +337,9 @@ async function handleSaveNote(e) {
 
     const { error } = await sbClient.from("notes").insert([noteObj]);
     if (error) {
-        alert("ಸೇವ್ ಆಗಲಿಲ್ಲ: " + error.message);
+        alert("Error: " + error.message);
     } else {
-        alert("✅ ಪಾಠದ ನೋಟ್ಸ್ ಯಶಸ್ವಿಯಾಗಿ ಸೇವ್ ಆಗಿದೆ!");
+        alert("Saved!");
         document.getElementById("adm_lesson_no").value = noteObj.lesson_no + 1;
         document.getElementById("adm_lesson_name").value = "";
         document.getElementById("adm_qa").value = "";
@@ -350,11 +348,11 @@ async function handleSaveNote(e) {
 
 async function deleteLesson(e, id, name) {
     e.stopPropagation();
-    if (!confirm(`"${name}" ಅನ್ನು ಅಳಿಸಬೇಕೇ?`)) return;
+    if (!confirm(`Delete "${name}"?`)) return;
     const { error } = await sbClient.from("notes").delete().eq("id", id);
     if (!error) {
         loadLessons();
     } else {
-        alert("ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: " + error.message);
+        alert("Error: " + error.message);
     }
 }

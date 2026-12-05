@@ -88,7 +88,7 @@
         <!-- VIEW 7: ADMIN PANEL -->
         <div id="view-admin" class="view">
             <div class="admin-card">
-                <h2>Admin Panel</h2>
+                <h2 id="admin-heading">Admin Panel</h2>
                 <form id="admin-form">
                     <div class="form-row">
                         <div class="form-group">
@@ -141,11 +141,15 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="adm_qa">Questions &amp; Answers</label>
+                        <div class="qa-label-row">
+                            <label for="adm_qa">Questions &amp; Answers</label>
+                            <button type="button" class="bold-btn" onclick="applyBoldToQa()">B</button>
+                        </div>
                         <textarea id="adm_qa" rows="10" required></textarea>
                     </div>
 
-                    <button type="submit" class="save-btn">Save Notes</button>
+                    <button type="submit" id="admin-save-btn" class="save-btn">Save Notes</button>
+                    <button type="button" id="cancel-edit-btn" class="cancel-edit-btn" style="display: none;" onclick="cancelEditLesson()">Cancel Edit</button>
                 </form>
             </div>
         </div>
@@ -157,6 +161,6 @@
         <button type="button" class="admin-trigger" onclick="openAdmin()">🔒 Admin</button>
     </footer>
 
-    <script src="app.js?v=2"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>

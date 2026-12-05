@@ -278,6 +278,11 @@ function isAnswerLine(trimmed) {
     );
 }
 
+function isSectionHeadingLine(trimmed) {
+    const clean = trimmed.replace(/^[\s•\-*]+/, "");
+    return /^(ಅ|ಆ|ಇ|ಈ|ಉ|ಊ|ಋ|ಎ|ಏ|ಐ|ಒ|ಓ|ಔ)\s*[).:-]/.test(clean);
+}
+
 function formatQaToHtml(rawText) {
     if (!rawText) return "";
     const lines = rawText.split(/\r?\n/);
@@ -298,6 +303,9 @@ function formatQaToHtml(rawText) {
             }
             hasSeenFirstQuestion = true;
             html += `<div class="q-line" style="color: #dc2626; font-weight: 800; margin-top: 4px;">${formattedLine}</div>`;
+        } else if (isSectionHeadingLine(trimmed)) {
+            html += `<div style="height: 22px;"></div>`;
+            html += `<div class="a-line" style="color: #111827; font-weight: 800; margin-top: 4px;">${formattedLine}</div>`;
         } else {
             html += `<div class="a-line" style="color: #111827; font-weight: 400; margin-top: 2px;">${formattedLine}</div>`;
         }

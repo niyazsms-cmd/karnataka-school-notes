@@ -306,6 +306,7 @@ function formatQaToHtml(rawText) {
         } else if (isSectionHeadingLine(trimmed)) {
             html += `<div style="height: 22px;"></div>`;
             html += `<div class="a-line" style="color: #111827; font-weight: 800; margin-top: 4px;">${formattedLine}</div>`;
+            html += `<div style="height: 10px;"></div>`;
         } else {
             html += `<div class="a-line" style="color: #111827; font-weight: 400; margin-top: 2px;">${formattedLine}</div>`;
         }

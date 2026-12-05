@@ -8,6 +8,8 @@ if (window.supabase) {
 }
 
 let isAdminUnlocked = false;
+let editingLessonId = null;
+let loadedLessonsMap = {};
 let state = {
     view: "medium",
     medium: "",
@@ -68,7 +70,7 @@ function showView(viewName) {
         if (state.classNum) crumbs.push(isKn ? `${state.classNum}ನೇ ತರಗತಿ` : `Class ${state.classNum}`);
         if (state.subjectLabel) crumbs.push(state.subjectLabel);
         if (state.part) crumbs.push(isKn ? (state.part === "Part 1" ? "ಭಾಗ - 1" : "ಭಾಗ - 2") : state.part);
-        if (viewName === "admin") crumbs = ["Admin"];
+        if (viewName === "admin") crumbs = [editingLessonId ? "Edit Lesson" : "Admin"];
         bc.textContent = crumbs.join(" › ");
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -87,7 +89,15 @@ function goBack() {
     } else if (state.view === "subjects") {
         state.classNum = null;
         showView("classes");
-    } else if (state.view === "classes" || state.view === "admin") {
+    } else if (state.view === "admin") {
+        if (editingLessonId && state.part) {
+            cancelEditLesson();
+            showView("lessons");
+        } else {
+            state.medium = "";
+            showView("medium");
+        }
+    } else if (state.view === "classes") {
         state.medium = "";
         showView("medium");
     }
@@ -211,17 +221,25 @@ async function loadLessons() {
         return;
     }
 
+    loadedLessonsMap = {};
     container.innerHTML = "";
     data.forEach(item => {
+        loadedLessonsMap[item.id] = item;
         const card = document.createElement("div");
         card.className = "lesson-card";
         const badgeText = isKn ? `ಪಾಠ ${item.lesson_no}` : `Lesson ${item.lesson_no}`;
+        const adminBtns = isAdminUnlocked
+            ? `<div class="lesson-actions">
+                    <button type="button" class="edit-lesson-btn" onclick="startEditLesson(event, '${item.id}')">✏️</button>
+                    <button type="button" class="del-lesson-btn" onclick="deleteLesson(event, '${item.id}', '${escapeHtml(item.lesson_name)}')">🗑️</button>
+               </div>`
+            : "<span>➡️</span>";
         card.innerHTML = `
             <div class="lesson-info">
                 <span class="lesson-num">${badgeText}</span>
-                <span class="lesson-title">${item.lesson_name}</span>
+                <span class="lesson-title">${escapeHtml(item.lesson_name)}</span>
             </div>
-            ${isAdminUnlocked ? `<button type="button" class="del-lesson-btn" onclick="deleteLesson(event, '${item.id}', '${item.lesson_name}')">🗑️</button>` : "<span>➡️</span>"}
+            ${adminBtns}
         `;
         card.onclick = () => openReader(item);
         container.appendChild(card);
@@ -229,12 +247,16 @@ async function loadLessons() {
 }
 
 function escapeHtml(str) {
-    return str
+    return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+function formatInlineBold(escapedText) {
+    return escapedText.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
 
 function isQuestionNumberLine(trimmed) {
@@ -268,16 +290,16 @@ function formatQaToHtml(rawText) {
 
         if (!trimmed) continue;
 
-        const safeLine = escapeHtml(rawLine);
+        const formattedLine = formatInlineBold(escapeHtml(rawLine));
 
         if (isQuestionNumberLine(trimmed)) {
             if (hasSeenFirstQuestion) {
                 html += `<div style="height: 14px;"></div>`;
             }
             hasSeenFirstQuestion = true;
-            html += `<div style="color: #dc2626 !important; font-weight: 800 !important; margin-top: 4px;">${safeLine}</div>`;
+            html += `<div class="q-line" style="color: #dc2626; font-weight: 800; margin-top: 4px;">${formattedLine}</div>`;
         } else {
-            html += `<div style="color: #111827 !important; font-weight: 400 !important; margin-top: 2px;">${safeLine}</div>`;
+            html += `<div class="a-line" style="color: #111827; font-weight: 400; margin-top: 2px;">${formattedLine}</div>`;
         }
     }
 
@@ -297,6 +319,56 @@ function openReader(item) {
     showView("reader");
 }
 
+function applyBoldToQa() {
+    const textarea = document.getElementById("adm_qa");
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const val = textarea.value;
+    const selected = val.substring(start, end);
+
+    const replacement = `**${selected}**`;
+    textarea.value = val.substring(0, start) + replacement + val.substring(end);
+    textarea.focus();
+
+    if (selected.length > 0) {
+        textarea.setSelectionRange(start, start + replacement.length);
+    } else {
+        textarea.setSelectionRange(start + 2, start + 2);
+    }
+}
+
+function startEditLesson(e, id) {
+    e.stopPropagation();
+    const item = loadedLessonsMap[id];
+    if (!item) return;
+
+    editingLessonId = item.id;
+    document.getElementById("adm_medium").value = item.medium;
+    document.getElementById("adm_class").value = String(item.class_num);
+    updateAdminSubjects();
+    document.getElementById("adm_subject").value = item.subject;
+    document.getElementById("adm_part").value = item.part;
+    document.getElementById("adm_lesson_no").value = item.lesson_no;
+    document.getElementById("adm_lesson_name").value = item.lesson_name;
+    document.getElementById("adm_qa").value = item.qa_content;
+
+    document.getElementById("admin-heading").textContent = "Edit Lesson";
+    document.getElementById("admin-save-btn").textContent = "Update Notes";
+    document.getElementById("cancel-edit-btn").style.display = "block";
+    showView("admin");
+}
+
+function cancelEditLesson() {
+    editingLessonId = null;
+    document.getElementById("admin-heading").textContent = "Admin Panel";
+    document.getElementById("admin-save-btn").textContent = "Save Notes";
+    document.getElementById("cancel-edit-btn").style.display = "none";
+    document.getElementById("adm_lesson_name").value = "";
+    document.getElementById("adm_qa").value = "";
+}
+
 function openAdmin() {
     if (!isAdminUnlocked) {
         const pin = prompt("Admin PIN:");
@@ -305,6 +377,9 @@ function openAdmin() {
             return;
         }
         isAdminUnlocked = true;
+        if (state.view === "lessons" && state.part) {
+            loadLessons();
+        }
     }
     showView("admin");
 }
@@ -335,14 +410,32 @@ async function handleSaveNote(e) {
         qa_content: document.getElementById("adm_qa").value.trim()
     };
 
-    const { error } = await sbClient.from("notes").insert([noteObj]);
-    if (error) {
-        alert("Error: " + error.message);
+    if (editingLessonId) {
+        const { error } = await sbClient
+            .from("notes")
+            .update(noteObj)
+            .eq("id", editingLessonId);
+
+        if (error) {
+            alert("Error: " + error.message);
+        } else {
+            alert("Updated!");
+            cancelEditLesson();
+            if (state.part) {
+                showView("lessons");
+                await loadLessons();
+            }
+        }
     } else {
-        alert("Saved!");
-        document.getElementById("adm_lesson_no").value = noteObj.lesson_no + 1;
-        document.getElementById("adm_lesson_name").value = "";
-        document.getElementById("adm_qa").value = "";
+        const { error } = await sbClient.from("notes").insert([noteObj]);
+        if (error) {
+            alert("Error: " + error.message);
+        } else {
+            alert("Saved!");
+            document.getElementById("adm_lesson_no").value = noteObj.lesson_no + 1;
+            document.getElementById("adm_lesson_name").value = "";
+            document.getElementById("adm_qa").value = "";
+        }
     }
 }
 
@@ -351,6 +444,9 @@ async function deleteLesson(e, id, name) {
     if (!confirm(`Delete "${name}"?`)) return;
     const { error } = await sbClient.from("notes").delete().eq("id", id);
     if (!error) {
+        if (editingLessonId === id) {
+            cancelEditLesson();
+        }
         loadLessons();
     } else {
         alert("Error: " + error.message);

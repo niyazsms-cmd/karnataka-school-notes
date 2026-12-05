@@ -240,7 +240,7 @@ function escapeHtml(str) {
 function isQuestionNumberLine(trimmed) {
     return (
         /^(ಪ್ರಶ್ನೆ|ಪ್ರ\.?)\s*\d+/i.test(trimmed) ||
-        /^(question|q)\s*[\d.:)]/i.test(trimmed) ||
+        /^(question|q)\s*\d+\s*[.):-]?/i.test(trimmed) ||
         /^(प्रश्न|प्र\.?)\s*\d+/i.test(trimmed) ||
         /^\d+\s*[.):-]\s*/.test(trimmed)
     );

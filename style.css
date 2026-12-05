@@ -259,8 +259,8 @@ body {
 }
 
 .lesson-title {
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 800;
     color: #111827;
 }
 
@@ -306,7 +306,7 @@ body {
 }
 
 .reader-title {
-    font-size: 19px;
+    font-size: 22px;
     font-weight: 800;
     color: #111827;
     padding-bottom: 12px;

@@ -264,6 +264,22 @@ body {
     color: #111827;
 }
 
+.lesson-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-lesson-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
 .del-lesson-btn {
     background: #fee2e2;
     color: #b91c1c;
@@ -332,12 +348,53 @@ body {
     margin-bottom: 12px;
 }
 
+.qa-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.bold-btn {
+    background: #111827;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.bold-btn:hover {
+    background: #374151;
+}
+
+.cancel-edit-btn {
+    width: 100%;
+    margin-top: 8px;
+    background: #e5e7eb;
+    color: #111827;
+    border: none;
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
 .form-group label {
     display: block;
     font-size: 12px;
     font-weight: 700;
     color: #374151;
     margin-bottom: 5px;
+}
+
+.qa-label-row label {
+    margin-bottom: 0;
 }
 
 .form-group input,

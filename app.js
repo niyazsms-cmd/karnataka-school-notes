@@ -238,19 +238,21 @@ function escapeHtml(str) {
 }
 
 function isQuestionNumberLine(trimmed) {
+    const clean = trimmed.replace(/^[\s•\-*]+/, "");
     return (
-        /^(ಪ್ರಶ್ನೆ|ಪ್ರ\.?)\s*\d+/i.test(trimmed) ||
-        /^(question|q)\s*\d+\s*[.):-]?/i.test(trimmed) ||
-        /^(प्रश्न|प्र\.?)\s*\d+/i.test(trimmed) ||
-        /^\d+\s*[.):-]\s*/.test(trimmed)
+        /^(ಪ್ರಶ್ನೆ|ಪ್ರ\.?)\s*\d+/i.test(clean) ||
+        /^(question|q)\s*\d*/i.test(clean) ||
+        /^(प्रश्न|प्र\.?)\s*\d+/i.test(clean) ||
+        /^\d+\s*[.):-]\s*/.test(clean)
     );
 }
 
 function isAnswerLine(trimmed) {
+    const clean = trimmed.replace(/^[\s•\-*]+/, "");
     return (
-        /^(ಉತ್ತರ|ಉ\.?)\s*[:.-]?/i.test(trimmed) ||
-        /^(answer|ans)\s*[:.-]?/i.test(trimmed) ||
-        /^(उत्तर|उ\.?)\s*[:.-]?/i.test(trimmed)
+        /^(ಉತ್ತರ|ಉ\.?)\s*[:.-]?/i.test(clean) ||
+        /^(answer|ans)\s*[:.-]?/i.test(clean) ||
+        /^(उत्तर|उ\.?)\s*[:.-]?/i.test(clean)
     );
 }
 
@@ -273,11 +275,9 @@ function formatQaToHtml(rawText) {
                 html += `<div style="height: 14px;"></div>`;
             }
             hasSeenFirstQuestion = true;
-            html += `<div style="color: #dc2626; font-weight: 800; margin-top: 4px;">${safeLine}</div>`;
-        } else if (isAnswerLine(trimmed)) {
-            html += `<div style="color: #111827; font-weight: 400; margin-top: 2px;">${safeLine}</div>`;
+            html += `<div style="color: #dc2626 !important; font-weight: 800 !important; margin-top: 4px;">${safeLine}</div>`;
         } else {
-            html += `<div style="color: #111827; font-weight: 400; margin-top: 2px;">${safeLine}</div>`;
+            html += `<div style="color: #111827 !important; font-weight: 400 !important; margin-top: 2px;">${safeLine}</div>`;
         }
     }
 
